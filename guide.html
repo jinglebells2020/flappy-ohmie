@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ohmie Build Guide</title>
+<style>
+@page { size: A4; margin: 15mm 14mm 16mm; }
+@page :first { margin: 0; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size:9.6pt; line-height:1.55; color:#1A1E1F; background:#fff;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+code,pre,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+/* ---------- cover ---------- */
+.cover{
+  height:297mm; display:flex; flex-direction:column; justify-content:space-between;
+  padding:26mm 22mm; background:#12191B; color:#FEF9C4; page-break-after:always;
+}
+.cover h1{font-size:44pt;line-height:.98;margin:0;letter-spacing:-.03em;font-weight:800;text-transform:uppercase}
+.cover h1 em{font-style:normal;color:#C8A02E;display:block}
+.cover .lede{font-size:11pt;color:#B9C4C2;max-width:120mm;margin-top:7mm;line-height:1.6}
+.cover .omega{font-size:120pt;line-height:1;color:#FEF9C4;opacity:.14;margin:0}
+.cover .foot{font-size:8.5pt;color:#8FA0A2;display:flex;justify-content:space-between;gap:8mm}
+.cover .foot b{color:#FEF9C4;font-weight:600}
+
+/* ---------- structure ---------- */
+h2{
+  font-size:16pt;margin:0 0 3mm;padding-bottom:2mm;letter-spacing:-.015em;
+  border-bottom:2px solid #C8A02E;font-weight:750;
+}
+h2 .n{color:#C8A02E;margin-right:3mm;font-variant-numeric:tabular-nums}
+h3{font-size:10.5pt;margin:6mm 0 2mm;font-weight:700;letter-spacing:-.01em}
+section{page-break-before:always}
+section.cont{page-break-before:auto}
+p{margin:0 0 3mm;max-width:165mm}
+ul,ol{margin:0 0 3mm;padding-left:5mm}
+li{margin-bottom:1.4mm}
+strong{font-weight:650}
+a{color:#1A1E1F;text-decoration:none;border-bottom:1px solid #C8A02E}
+
+pre{
+  background:#F4F5F3;border:1px solid #DFE3E0;border-left:3px solid #C8A02E;
+  padding:3mm 4mm;margin:0 0 3.5mm;font-size:8.4pt;line-height:1.5;
+  white-space:pre-wrap;word-break:break-word;border-radius:1mm;
+}
+code{background:#F0F2EF;padding:.3mm 1.2mm;border-radius:.8mm;font-size:8.6pt}
+pre code{background:none;padding:0;font-size:inherit}
+
+table{border-collapse:collapse;width:100%;margin:0 0 4mm;font-size:8.8pt}
+th{
+  text-align:left;background:#12191B;color:#FEF9C4;padding:1.8mm 2.5mm;
+  font-size:7.6pt;letter-spacing:.09em;text-transform:uppercase;font-weight:600;
+}
+td{padding:1.7mm 2.5mm;border-bottom:1px solid #E4E8E5;vertical-align:top}
+tr:nth-child(even) td{background:#FAFBF9}
+td.pin{font-family:ui-monospace,Menlo,monospace;font-weight:600;white-space:nowrap}
+
+.note,.warn{padding:3mm 4mm;margin:0 0 4mm;border-radius:1mm;font-size:8.8pt}
+.note{background:#FEF9C4;border:1px solid #E0D48A}
+.warn{background:#FDECEA;border:1px solid #F0B4AC}
+.note b,.warn b{display:block;margin-bottom:1mm;font-size:7.6pt;letter-spacing:.09em;text-transform:uppercase}
+.warn b{color:#A02B1E}
+
+.sch{width:100%;height:auto;display:block;margin:0 0 3mm}
+.figcap{font-size:7.8pt;color:#66736F;text-align:center;margin-bottom:5mm}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm}
+.kv{font-size:8.8pt;margin-bottom:1mm}
+.kv b{font-family:ui-monospace,Menlo,monospace;color:#8A6D12}
+.tag{display:inline-block;background:#12191B;color:#FEF9C4;font-size:7pt;
+  padding:.6mm 2mm;border-radius:.8mm;letter-spacing:.08em;text-transform:uppercase;
+  font-family:ui-monospace,Menlo,monospace;margin-right:1.5mm}
+.toc{font-size:9.4pt;columns:2;column-gap:10mm}
+.toc div{margin-bottom:1.6mm;break-inside:avoid}
+.toc span{color:#C8A02E;font-family:ui-monospace,Menlo,monospace;margin-right:2.5mm}
+</style></head><body>
+
+<div class="cover">
+  <div>
+    <div class="tag">Ohm&rsquo;s Club</div>
+    <h1>Ohmie<em>Build Guide</em></h1>
+    <p class="lede">Two games for an Arduino Uno R3, a 2.42&Prime; OLED, a slide
+    potentiometer and a buzzer &mdash; wired once, flashed from a single repo.
+    Everything here has been compiled and checked against the real toolchain.</p>
+  </div>
+  <p class="omega">&Omega;</p>
+  <div class="foot">
+    <div><b>RESIST</b> &nbsp;&middot;&nbsp; fight the current<br>
+         <b>FLAPPY OHM</b> &nbsp;&middot;&nbsp; fly the resistors</div>
+    <div style="text-align:right"><b>github.com/jinglebells2020/flappy-ohmie</b><br>Arduino Uno R3 &middot; ATmega328P</div>
+  </div>
+</div>
+
+<section class="cont">
+<h2><span class="n">&mdash;</span>What&rsquo;s in here</h2>
+<div class="toc">
+  <div><span>1</span>Parts you need</div>
+  <div><span>2</span>Wiring</div>
+  <div><span>3</span>Before you power up</div>
+  <div><span>4</span>Install the toolchain</div>
+  <div><span>5</span>Clone the repo</div>
+  <div><span>6</span>Check the pot and buzzer</div>
+  <div><span>7</span>Compile and flash</div>
+  <div><span>8</span>RESIST &mdash; how it plays</div>
+  <div><span>9</span>Flappy Ohm &mdash; how it plays</div>
+  <div><span>10</span>When it doesn&rsquo;t work</div>
+  <div><span>11</span>Making it yours</div>
+  <div><span>12</span>Full pin map</div>
+</div>
+
+<h3>The two games</h3>
+<p><strong>RESIST</strong> &mdash; Ohmie is a resistor, so he does a resistor&rsquo;s job.
+Current streams down a wire at him and your fader is his resistance. Resist too
+little and the current sweeps him off the wire; resist too much and
+<code>P&nbsp;=&nbsp;I&sup2;R</code> cooks him. You ride the gap between the two.</p>
+<p><strong>Flappy Ohm</strong> &mdash; the fader is Ohmie&rsquo;s height, and you fly him
+through a field of resistors. No tapping; you slide.</p>
+<p>Both run on identical wiring, so you build the hardware once.</p>
+</section>
+
+<section>
+<h2><span class="n">1</span>Parts you need</h2>
+<table>
+<tr><th style="width:34%">Part</th><th>What to look for</th></tr>
+<tr><td class="pin">Arduino Uno R3</td><td>Genuine or clone. Clones often report an unusual USB vendor ID, which only means you pass the board type explicitly &mdash; covered in section&nbsp;7.</td></tr>
+<tr><td class="pin">2.42&Prime; OLED, 128&times;64</td><td>SSD1309 controller, 7&nbsp;pins (GND, VCC, SCK, SDA, RES, DC, CS). SSD1306 panels also work with a one-line change.</td></tr>
+<tr><td class="pin">Slide pot module</td><td>Dual gang, 6&nbsp;pins as two 3-pin headers: GND, VCC, WIPER per gang. A bare 3-pin fader works too.</td></tr>
+<tr><td class="pin">Buzzer module</td><td>3&nbsp;pins: GND, VCC, SIGNAL. A bare 2-pin buzzer works too &mdash; see the note in section&nbsp;2.</td></tr>
+<tr><td class="pin">Jumper wires</td><td>13 male-to-female, or male-to-male plus a breadboard.</td></tr>
+<tr><td class="pin">USB cable</td><td>Type-B for a classic Uno.</td></tr>
+</table>
+
+<div class="note"><b>Passive or active buzzer?</b>
+The sketches use <code>tone()</code>, which sweeps pitch only on a <strong>passive</strong>
+buzzer. Many 3-pin modules carry an <strong>active</strong> one, which has its own
+oscillator and will sound at a single fixed pitch no matter what the sketch asks for.
+Both are safe to wire exactly the same way, and section&nbsp;6 tells you which you have.</div>
+</section>
+
+<section>
+<h2><span class="n">2</span>Wiring</h2>
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 1210 880"><g><path d="M67.6 52 H482.31999999999994 L539.92 109.6 V414.88 a21.6 21.6 0 0 1 -21.6 21.6 H67.6 a21.6 21.6 0 0 1 -21.6 -21.6 V73.6 a21.6 21.6 0 0 1 21.6 -21.6 Z" fill="#FEF9C4" stroke="#2A2A22" stroke-width="2"></path><circle cx="478" cy="106" r="11.520000000000001" fill="none" stroke="#8A8A70" stroke-width="1.2"></circle><circle cx="478" cy="383.2" r="11.520000000000001" fill="none" stroke="#8A8A70" stroke-width="1.2"></circle><circle cx="96.4" cy="253.6" r="11.520000000000001" fill="none" stroke="#8A8A70" stroke-width="1.2"></circle><rect x="31.6" y="84.4" width="115.2" height="86.4" rx="2" fill="#9A9A8C" stroke="#2A2A22" stroke-width="1.4"></rect><rect x="31.6" y="311.2" width="100.8" height="79.2" rx="2" fill="#2A2A2A" stroke="#2A2A22" stroke-width="1.4"></rect><text font-family="ui-monospace,Menlo,monospace" x="89.2" y="134.8" text-anchor="middle" fill="#2A2A22" font-size="9" letter-spacing=".5">USB</text><text font-family="ui-monospace,Menlo,monospace" x="336.15999999999997" y="242.24" text-anchor="middle" fill="#3A3A2E" font-size="17" font-weight="700" letter-spacing="1.4">ARDUINO UNO R3</text><text font-family="ui-monospace,Menlo,monospace" x="336.15999999999997" y="260.24" text-anchor="middle" fill="#8A8A70" font-size="10">68.6 × 53.4 mm</text><rect x="640" y="34" width="496.8" height="302.40000000000003" rx="10.8" fill="#FEF9C4" stroke="#2A2A22" stroke-width="2"></rect><rect x="719.1999999999999" y="86.20000000000002" rx="2" fill="#20303A" stroke="#2A2A22" stroke-width="1.4"></rect><text font-family="ui-monospace,Menlo,monospace" x="917.1999999999999" y="189.20000000000002" text-anchor="middle" fill="#7FA8BF" font-size="11" letter-spacing="1">128 × 64</text><text font-family="ui-monospace,Menlo,monospace" x="1136.8" y="26" text-anchor="end" fill="#8A8A70" font-size="12" font-weight="700" letter-spacing=".8">OLED 2.42"</text><text font-family="ui-monospace,Menlo,monospace" x="1136.8" y="351.40000000000003" text-anchor="end" fill="#8A8A70" font-size="10">69 × 42 mm · SCK=D0, SDA=D1 · SSD1309</text><rect x="655" y="370" width="540" height="201.6" rx="10.8" fill="#FEF9C4" stroke="#2A2A22" stroke-width="2"></rect><rect x="673" y="391.6" width="504" height="64.8" rx="2" fill="#D9D6BC" stroke="#2A2A22" stroke-width="1.2"></rect><rect x="705.4" y="413.2" width="439.2" height="14.4" rx="7.2" fill="#1E1E18"></rect><rect x="871" y="380.8" width="64.8" height="86.4" rx="2" fill="#9A9A8C" stroke="#2A2A22" stroke-width="1.4"></rect><text font-family="ui-monospace,Menlo,monospace" x="679" y="361" fill="#8A8A70" font-size="12" font-weight="700" letter-spacing=".8">SLIDE POT MODULE</text><text font-family="ui-monospace,Menlo,monospace" x="1195" y="361" text-anchor="end" fill="#8A8A70" font-size="10">75 × 28 mm · dual gang</text><text font-family="ui-monospace,Menlo,monospace" x="730.888" y="481.6" text-anchor="middle" fill="#8A8A70" font-size="8.5" letter-spacing=".8">GANG A</text><text font-family="ui-monospace,Menlo,monospace" x="1033.288" y="481.6" text-anchor="middle" fill="#8A8A70" font-size="8.5" letter-spacing=".8">GANG B</text><rect x="790" y="620" width="216" height="129.6" rx="10.8" fill="#FEF9C4" stroke="#2A2A22" stroke-width="2"></rect><circle cx="854.8" cy="684.8" r="43.2" fill="#2C2C28" stroke="#2A2A22" stroke-width="1.4"></circle><circle cx="854.8" cy="684.8" r="7.920000000000001" fill="#0E0E0C"></circle><path d="M870.64 660.3199999999999 H887.92 M879.28 651.68 V668.9599999999999" stroke="#F2EFD2" stroke-width="1.8" stroke-linecap="round"></path><text font-family="ui-monospace,Menlo,monospace" x="814" y="611" fill="#8A8A70" font-size="12" font-weight="700" letter-spacing=".8">BUZZER MODULE</text><text font-family="ui-monospace,Menlo,monospace" x="1006" y="611" text-anchor="end" fill="#8A8A70" font-size="10">30 × 18 mm</text><rect x="144.64" y="67.12" width="183.3120000000001" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="338.4640000000001" y="67.12" width="146.73600000000008" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="148.24" y="402.64" width="146.73600000000008" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="331.1200000000001" y="402.64" width="110.16000000000005" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="659.4399999999999" y="120.97600000000001" width="18.720000000000002" height="128.448" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="703.24" y="537.04" width="55.29600000000002" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="1005.64" y="537.04" width="55.29600000000002" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><rect x="924.64" y="715.04" width="55.29600000000002" height="18.720000000000002" rx="2" fill="#1E1E18" opacity="0.92"></rect><path d="M46 855 V860 H118 V855" fill="none" stroke="#8A8A70" stroke-width="1.5"></path><text font-family="ui-monospace,Menlo,monospace" x="126" y="861" fill="#8A8A70" font-size="10" letter-spacing=".5">10 mm</text><text font-family="ui-monospace,Menlo,monospace" x="180" y="861" fill="#8A8A70" font-size="9.5" opacity="0.75">drawn to scale · 2.54 mm pitch · header positions representative</text></g><g><path d="M668.8 130.336 L561.6923076923076 130.336 Q556.6923076923076 130.336 556.6923076923076 125.33600000000001 L556.6923076923076 11.692307692307693 Q556.6923076923076 6.6923076923076925 551.6923076923076 6.6923076923076925 L213.86400000000003 6.6923076923076925 Q208.86400000000003 6.6923076923076925 208.86400000000003 11.692307692307693 L208.86400000000003 76.48" fill="none" stroke="#9AA6AC" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 148.62400000000002 L567.2369230769231 148.62400000000002 Q562.2369230769231 148.62400000000002 562.2369230769231 153.62400000000002 L562.2369230769231 810.6 Q562.2369230769231 815.6 557.2369230769231 815.6 L235.75200000000007 815.6 Q230.75200000000007 815.6 230.75200000000007 810.6 L230.75200000000007 412" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 166.912 L572.7815384615384 166.912 Q567.7815384615384 166.912 567.7815384615384 161.912 L567.7815384615384 14.461538461538462 Q567.7815384615384 9.461538461538462 562.7815384615384 9.461538461538462 L232.15200000000004 9.461538461538462 Q227.15200000000004 9.461538461538462 227.15200000000004 14.461538461538462 L227.15200000000004 76.48" fill="none" stroke="#F2A93B" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 185.20000000000002 L578.3261538461538 185.20000000000002 Q573.3261538461538 185.20000000000002 573.3261538461538 180.20000000000002 L573.3261538461538 15.846153846153847 Q573.3261538461538 10.846153846153847 568.3261538461538 10.846153846153847 L268.72800000000007 10.846153846153847 Q263.72800000000007 10.846153846153847 263.72800000000007 15.846153846153847 L263.72800000000007 76.48" fill="none" stroke="#3E9DD8" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 203.488 L583.8707692307692 203.488 Q578.8707692307692 203.488 578.8707692307692 198.488 L578.8707692307692 17.23076923076923 Q578.8707692307692 12.23076923076923 573.8707692307692 12.23076923076923 L323.5920000000001 12.23076923076923 Q318.5920000000001 12.23076923076923 318.5920000000001 17.23076923076923 L318.5920000000001 76.48" fill="none" stroke="#59B96B" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 221.776 L589.4153846153846 221.776 Q584.4153846153846 221.776 584.4153846153846 216.776 L584.4153846153846 18.615384615384613 Q584.4153846153846 13.615384615384615 579.4153846153846 13.615384615384615 L305.3040000000001 13.615384615384615 Q300.3040000000001 13.615384615384615 300.3040000000001 18.615384615384613 L300.3040000000001 76.48" fill="none" stroke="#B57BD6" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M668.8 240.06400000000002 L594.96 240.06400000000002 Q589.96 240.06400000000002 589.96 235.06400000000002 L589.96 20 Q589.96 15 584.96 15 L287.0160000000001 15 Q282.0160000000001 15 282.0160000000001 20 L282.0160000000001 76.48" fill="none" stroke="#E86FA8" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M712.6 546.4 L712.6 819.6 Q712.6 824.6 707.6 824.6 L254.04000000000008 824.6 Q249.04000000000008 824.6 249.04000000000008 819.6 L249.04000000000008 412" fill="none" stroke="#9AA6AC" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M730.888 546.4 L730.888 828.6 Q730.888 833.6 725.888 833.6 L235.75200000000007 833.6 Q230.75200000000007 833.6 230.75200000000007 828.6 L230.75200000000007 412" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M749.176 546.4 L749.176 833 Q749.176 838 744.176 838 L345.48000000000013 838 Q340.48000000000013 838 340.48000000000013 833 L340.48000000000013 412" fill="none" stroke="#47C8C0" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M934 724.4 L934 833 Q934 838 929 838 L272.3280000000001 838 Q267.3280000000001 838 267.3280000000001 833 L267.3280000000001 412" fill="none" stroke="#9AA6AC" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M952.288 724.4 L952.288 833 Q952.288 838 947.288 838 L235.75200000000007 838 Q230.75200000000007 838 230.75200000000007 833 L230.75200000000007 412" fill="none" stroke="#E5484D" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path><path d="M970.576 724.4 L970.576 833 Q970.576 838 965.576 838 L628.2276923076923 838 Q623.2276923076923 838 623.2276923076923 833 L623.2276923076923 28.307692307692307 Q623.2276923076923 23.307692307692307 618.2276923076923 23.307692307692307 L352.8240000000001 23.307692307692307 Q347.8240000000001 23.307692307692307 347.8240000000001 28.307692307692307 L347.8240000000001 76.48" fill="none" stroke="#F2A93B" stroke-width="3.4" stroke-linecap="round" opacity="0.95"></path></g><g><circle cx="154" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="154" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="154" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 154 95.2)" dominant-baseline="middle">SCL</text><circle cx="172.288" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="172.288" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="172.288" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 172.288 95.2)" dominant-baseline="middle">SDA</text><circle cx="190.57600000000002" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="190.57600000000002" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="190.57600000000002" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 190.57600000000002 95.2)" dominant-baseline="middle">AREF</text><circle cx="208.86400000000003" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="208.86400000000003" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="208.86400000000003" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 208.86400000000003 95.2)" dominant-baseline="middle">GND</text><circle cx="227.15200000000004" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="227.15200000000004" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="227.15200000000004" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 227.15200000000004 95.2)" dominant-baseline="middle">13</text><circle cx="245.44000000000005" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="245.44000000000005" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="245.44000000000005" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 245.44000000000005 95.2)" dominant-baseline="middle">12</text><circle cx="263.72800000000007" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="263.72800000000007" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="263.72800000000007" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 263.72800000000007 95.2)" dominant-baseline="middle">11</text><circle cx="282.0160000000001" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="282.0160000000001" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="282.0160000000001" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 282.0160000000001 95.2)" dominant-baseline="middle">10</text><circle cx="300.3040000000001" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="300.3040000000001" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="300.3040000000001" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 300.3040000000001 95.2)" dominant-baseline="middle">9</text><circle cx="318.5920000000001" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="318.5920000000001" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="318.5920000000001" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 318.5920000000001 95.2)" dominant-baseline="middle">8</text><circle cx="347.8240000000001" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="347.8240000000001" cy="76.48" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="347.8240000000001" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 347.8240000000001 95.2)" dominant-baseline="middle">7</text><circle cx="366.11200000000014" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="366.11200000000014" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="366.11200000000014" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 366.11200000000014 95.2)" dominant-baseline="middle">6</text><circle cx="384.40000000000015" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="384.40000000000015" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="384.40000000000015" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 384.40000000000015 95.2)" dominant-baseline="middle">5</text><circle cx="402.68800000000016" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="402.68800000000016" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="402.68800000000016" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 402.68800000000016 95.2)" dominant-baseline="middle">4</text><circle cx="420.97600000000017" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="420.97600000000017" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="420.97600000000017" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 420.97600000000017 95.2)" dominant-baseline="middle">3</text><circle cx="439.2640000000002" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="439.2640000000002" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="439.2640000000002" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 439.2640000000002 95.2)" dominant-baseline="middle">2</text><circle cx="457.5520000000002" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="457.5520000000002" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="457.5520000000002" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 457.5520000000002 95.2)" dominant-baseline="middle">1</text><circle cx="475.8400000000002" cy="76.48" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="475.8400000000002" cy="76.48" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="475.8400000000002" y="95.2" text-anchor="end" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 475.8400000000002 95.2)" dominant-baseline="middle">0</text><circle cx="157.60000000000002" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="157.60000000000002" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="157.60000000000002" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 157.60000000000002 393.28)" dominant-baseline="middle">NC</text><circle cx="175.88800000000003" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="175.88800000000003" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="175.88800000000003" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 175.88800000000003 393.28)" dominant-baseline="middle">IOREF</text><circle cx="194.17600000000004" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="194.17600000000004" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="194.17600000000004" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 194.17600000000004 393.28)" dominant-baseline="middle">RESET</text><circle cx="212.46400000000006" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="212.46400000000006" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="212.46400000000006" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 212.46400000000006 393.28)" dominant-baseline="middle">3V3</text><circle cx="230.75200000000007" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="230.75200000000007" cy="412" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="230.75200000000007" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 230.75200000000007 393.28)" dominant-baseline="middle">5V</text><circle cx="249.04000000000008" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="249.04000000000008" cy="412" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="249.04000000000008" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 249.04000000000008 393.28)" dominant-baseline="middle">GND</text><circle cx="267.3280000000001" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="267.3280000000001" cy="412" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="267.3280000000001" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 267.3280000000001 393.28)" dominant-baseline="middle">GND</text><circle cx="285.6160000000001" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="285.6160000000001" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="285.6160000000001" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="700" letter-spacing=".2" transform="rotate(-90 285.6160000000001 393.28)" dominant-baseline="middle">VIN</text><circle cx="340.48000000000013" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="340.48000000000013" cy="412" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="340.48000000000013" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 340.48000000000013 393.28)" dominant-baseline="middle">A0</text><circle cx="358.76800000000014" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="358.76800000000014" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="358.76800000000014" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 358.76800000000014 393.28)" dominant-baseline="middle">A1</text><circle cx="377.05600000000015" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="377.05600000000015" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="377.05600000000015" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 377.05600000000015 393.28)" dominant-baseline="middle">A2</text><circle cx="395.34400000000016" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="395.34400000000016" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="395.34400000000016" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 395.34400000000016 393.28)" dominant-baseline="middle">A3</text><circle cx="413.6320000000002" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="413.6320000000002" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="413.6320000000002" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 413.6320000000002 393.28)" dominant-baseline="middle">A4</text><circle cx="431.9200000000002" cy="412" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="431.9200000000002" cy="412" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="431.9200000000002" y="393.28" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 431.9200000000002 393.28)" dominant-baseline="middle">A5</text><circle cx="668.8" cy="130.336" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="130.336" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="133.836" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">GND</text><circle cx="668.8" cy="148.62400000000002" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="148.62400000000002" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="152.12400000000002" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">VCC</text><circle cx="668.8" cy="166.912" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="166.912" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="170.412" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">SCK</text><circle cx="668.8" cy="185.20000000000002" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="185.20000000000002" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="188.70000000000002" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">SDA</text><circle cx="668.8" cy="203.488" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="203.488" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="206.988" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">RES</text><circle cx="668.8" cy="221.776" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="221.776" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="225.276" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">DC</text><circle cx="668.8" cy="240.06400000000002" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="668.8" cy="240.06400000000002" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="684.64" y="243.56400000000002" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2">CS</text><circle cx="712.6" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="712.6" cy="546.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="712.6" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 712.6 527.68)" dominant-baseline="middle">GND</text><circle cx="730.888" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="730.888" cy="546.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="730.888" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 730.888 527.68)" dominant-baseline="middle">VCC</text><circle cx="749.176" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="749.176" cy="546.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="749.176" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 749.176 527.68)" dominant-baseline="middle">WIPER A</text><circle cx="1015" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="1015" cy="546.4" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="1015" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 1015 527.68)" dominant-baseline="middle">GND</text><circle cx="1033.288" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="1033.288" cy="546.4" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="1033.288" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 1033.288 527.68)" dominant-baseline="middle">VCC</text><circle cx="1051.576" cy="546.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="1051.576" cy="546.4" r="2" fill="#2A2A22"></circle><text font-family="ui-monospace,Menlo,monospace" x="1051.576" y="527.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 1051.576 527.68)" dominant-baseline="middle">WIPER B</text><circle cx="934" cy="724.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="934" cy="724.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="934" y="705.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 934 705.68)" dominant-baseline="middle">GND</text><circle cx="952.288" cy="724.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="952.288" cy="724.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="952.288" y="705.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 952.288 705.68)" dominant-baseline="middle">VCC</text><circle cx="970.576" cy="724.4" r="6.84" fill="#C8A02E" stroke="#2A2A22" stroke-width="1.2"></circle><circle cx="970.576" cy="724.4" r="3" fill="#F7F3D0"></circle><text font-family="ui-monospace,Menlo,monospace" x="970.576" y="705.68" text-anchor="start" fill="#3A3A2E" font-size="9.5" font-weight="500" letter-spacing=".2" transform="rotate(-90 970.576 705.68)" dominant-baseline="middle">SIGNAL</text></g></svg>
+<p class="figcap">Boards drawn to true relative scale &middot; 2.54&nbsp;mm header pitch &middot; 4.06&nbsp;mm across the Uno&rsquo;s digital headers</p>
+
+<div class="grid2">
+<div>
+<h3>OLED &rarr; Uno</h3>
+<table>
+<tr><th>OLED</th><th>Uno</th></tr>
+<tr><td class="pin">GND</td><td class="pin">GND</td></tr>
+<tr><td class="pin">VCC</td><td class="pin">5V</td></tr>
+<tr><td class="pin">SCK / D0</td><td class="pin">D13 &nbsp;<em>fixed</em></td></tr>
+<tr><td class="pin">SDA / D1</td><td class="pin">D11 &nbsp;<em>fixed</em></td></tr>
+<tr><td class="pin">RES</td><td class="pin">D8</td></tr>
+<tr><td class="pin">DC</td><td class="pin">D9</td></tr>
+<tr><td class="pin">CS</td><td class="pin">D10</td></tr>
+</table>
+</div>
+<div>
+<h3>Slide pot &rarr; Uno</h3>
+<table>
+<tr><th>Pot (gang A)</th><th>Uno</th></tr>
+<tr><td class="pin">GND</td><td class="pin">GND</td></tr>
+<tr><td class="pin">VCC</td><td class="pin">5V</td></tr>
+<tr><td class="pin">WIPER A</td><td class="pin">A0</td></tr>
+</table>
+<h3>Buzzer &rarr; Uno</h3>
+<table>
+<tr><th>Buzzer</th><th>Uno</th></tr>
+<tr><td class="pin">GND</td><td class="pin">GND</td></tr>
+<tr><td class="pin">VCC</td><td class="pin">5V</td></tr>
+<tr><td class="pin">SIGNAL</td><td class="pin">D7</td></tr>
+</table>
+</div>
+</div>
+
+<p>Leave gang&nbsp;B of the pot unconnected &mdash; one gang is all the game reads.
+If you have a bare 2-pin buzzer instead of a module, it&rsquo;s simply
+<code>+&nbsp;&rarr;&nbsp;D7</code> and <code>&minus;&nbsp;&rarr;&nbsp;GND</code>.</p>
+
+<div class="warn"><b>D13 and D11 cannot be moved</b>
+They are wired to the ATmega328P&rsquo;s SPI hardware in silicon. Put the clock on any
+other pin and the screen simply stays black. If D13 is genuinely unavailable, switch
+to I&sup2;C (<code>OLED_BUS&nbsp;0</code>, SCL&rarr;A5, SDA&rarr;A4) rather than software SPI &mdash;
+software SPI is bit-banged and far too slow to look good.</div>
+
+<div class="warn"><b>D12 looks free but isn&rsquo;t</b>
+D12 is MISO. While SPI is enabled in master mode the chip forces that pin to be an
+input, so anything you drive there is silently swallowed. The sketches refuse to
+compile if you put the buzzer on D11, D12 or D13.</div>
+</section>
+
+<section>
+<h2><span class="n">3</span>Before you power up</h2>
+<p>Check what your OLED module says about <strong>VCC</strong>, on the silkscreen or in
+the listing you bought it from.</p>
+<ul>
+<li><strong>Marked 3.3&ndash;5&nbsp;V</strong> &mdash; the common case. Wire VCC to the Uno&rsquo;s 5&nbsp;V pin and carry on.</li>
+<li><strong>Marked 3.3&nbsp;V only</strong> &mdash; run VCC from the Uno&rsquo;s 3.3&nbsp;V pin and put a
+1&nbsp;k&Omega; resistor in series with each of the five signal lines (SCK, SDA, RES, DC, CS).
+Uno logic is 5&nbsp;V and will otherwise stress a 3.3&nbsp;V-only panel.</li>
+</ul>
+<p>Then check the rest before applying power: nothing bridging 5&nbsp;V to GND, the pot&rsquo;s
+two outer pins on 5&nbsp;V and GND with the wiper on A0, and no wire in D0 or D1 &mdash;
+those are the USB serial pins and anything on them breaks uploading.</p>
+</section>
+
+<section>
+<h2><span class="n">4</span>Install the toolchain</h2>
+<p>You need two things: a compiler for AVR boards, and the <strong>U8g2</strong> display
+library. Pick either route.</p>
+
+<h3>Route A &mdash; Arduino CLI (what this guide uses)</h3>
+<pre><code># macOS
+brew install arduino-cli
+
+# Linux
+curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+
+# Windows: download the .zip from arduino.github.io/arduino-cli
+</code></pre>
+<p>Then, on any platform:</p>
+<pre><code>arduino-cli config init
+arduino-cli core update-index
+arduino-cli core install arduino:avr
+arduino-cli lib install "U8g2"
+</code></pre>
+
+<h3>Route B &mdash; Arduino IDE</h3>
+<ol>
+<li>Install the Arduino IDE from <span class="mono">arduino.cc/en/software</span>.</li>
+<li><strong>Tools &rarr; Board &rarr; Arduino AVR Boards &rarr; Arduino Uno</strong>.</li>
+<li><strong>Tools &rarr; Manage Libraries</strong>, search <strong>U8g2</strong> by oliver, install.</li>
+<li>Open the <code>.ino</code> you want and press Upload.</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">5</span>Clone the repo</h2>
+<pre><code>git clone https://github.com/jinglebells2020/flappy-ohmie.git
+cd flappy-ohmie
+</code></pre>
+<p>No Git installed? Open <span class="mono">github.com/jinglebells2020/flappy-ohmie</span> in a browser, press
+<strong>Code &rarr; Download ZIP</strong>, and unzip it.</p>
+
+<h3>What&rsquo;s inside</h3>
+<table>
+<tr><th style="width:32%">Path</th><th>What it is</th></tr>
+<tr><td class="pin">Resist/</td><td>The current-fighting game. Start here.</td></tr>
+<tr><td class="pin">FlappyOhm/</td><td>Fly Ohmie through resistors.</td></tr>
+<tr><td class="pin">PinCheck/</td><td>Confirms the pot and buzzer before you load a game.</td></tr>
+<tr><td class="pin">wiring-bench.html</td><td>Interactive wiring builder. Open it in any browser, drag boards, run cables, export a transparent PNG.</td></tr>
+<tr><td class="pin">wiring-diagram.svg</td><td>The schematic on the previous page.</td></tr>
+</table>
+<p>Each sketch lives in a folder matching its filename, which is what the Arduino
+toolchain expects. Point the compiler at the <em>folder</em>, not the <code>.ino</code>.</p>
+</section>
+
+<section>
+<h2><span class="n">6</span>Check the pot and buzzer</h2>
+<p>Do this before loading a game. It needs only the pot and buzzer wired &mdash; no OLED &mdash;
+and it tells you in seconds whether your slider sweeps properly and which kind of
+buzzer you have.</p>
+
+<p>Find your board&rsquo;s port:</p>
+<pre><code>arduino-cli board list
+</code></pre>
+<p>You&rsquo;re looking for something like <code>/dev/cu.usbmodem101</code> on macOS,
+<code>/dev/ttyACM0</code> on Linux, or <code>COM3</code> on Windows. Use it below:</p>
+<pre><code>arduino-cli compile --fqbn arduino:avr:uno --upload -p YOUR_PORT PinCheck
+arduino-cli monitor -p YOUR_PORT -c baudrate=9600
+</code></pre>
+
+<table>
+<tr><th style="width:38%">What you see</th><th>What it means</th></tr>
+<tr><td>Bar sweeps the full width, buzzer pitch rises as you slide</td><td>Both parts are good. Move on to section&nbsp;7.</td></tr>
+<tr><td>Number never moves</td><td>A0 is on an end pin, not the wiper. Swap A0 with one of the other two.</td></tr>
+<tr><td>Number jumps 0&nbsp;&harr;&nbsp;1023 with nothing between</td><td>5&nbsp;V and GND are on the wrong pins, or you picked pins from two different gangs.</td></tr>
+<tr><td>Stops short, e.g. 40&ndash;980</td><td>Normal for a cheap fader. Widen <code>POT_LO</code> / <code>POT_HI</code> in the game sketch to match.</td></tr>
+<tr><td>Buzzer beeps but the pitch never changes</td><td>You have an <strong>active</strong> buzzer. Harmless &mdash; the games still sound, just at one pitch.</td></tr>
+<tr><td>Silent</td><td>Check polarity, and that SIGNAL is on D7 and VCC has 5&nbsp;V.</td></tr>
+</table>
+<div class="note"><b>Close the monitor before uploading</b>
+A serial monitor holds the port, and the uploader cannot reset the board through a
+port something else owns. This is the single most common cause of
+<code>programmer is not responding</code>.</div>
+</section>
+
+<section>
+<h2><span class="n">7</span>Compile and flash</h2>
+<p>Wire the OLED now as well, then:</p>
+<pre><code>arduino-cli compile --fqbn arduino:avr:uno Resist
+</code></pre>
+<p>You should see roughly:</p>
+<pre><code>Sketch uses 21094 bytes (65%) of program storage space.
+Global variables use 1555 bytes (75%) of dynamic memory,
+leaving 493 bytes for local variables.
+Low memory available, stability problems may occur.
+</code></pre>
+<div class="note"><b>That warning is expected</b>
+1&nbsp;KB of the RAM is the display framebuffer, and U8g2 links in another 96&nbsp;bytes of
+I&sup2;C buffers even on SPI. Peak stack for these sketches is around 200&nbsp;bytes, so
+there is roughly 2&times; headroom. Nothing is wrong.</div>
+
+<p>Now flash it:</p>
+<pre><code>arduino-cli compile --fqbn arduino:avr:uno --upload -p YOUR_PORT Resist
+</code></pre>
+<p>Swap <code>Resist</code> for <code>FlappyOhm</code> to load the other game. Always pass
+<code>--fqbn arduino:avr:uno</code> explicitly &mdash; many Uno clones report a USB vendor
+ID the tooling doesn&rsquo;t recognise, so auto-detection reports the board as
+<em>Unknown</em> even though it is a perfectly ordinary ATmega328P.</p>
+<p>Uploading from the Arduino IDE instead? Open <code>Resist/Resist.ino</code>, pick
+<strong>Arduino Uno</strong> and your port under <strong>Tools</strong>, and press Upload.</p>
+</section>
+
+<section>
+<h2><span class="n">8</span>RESIST &mdash; how it plays</h2>
+<p>Current <code>I</code> streams at Ohmie from the right. Your slider sets his
+resistance <code>R</code>.</p>
+<ul>
+<li><strong>I&nbsp;&gt;&nbsp;R</strong> &mdash; the current wins and shoves him downstream. Off the left edge and you are <strong>SWEPT AWAY</strong>.</li>
+<li><strong>P&nbsp;=&nbsp;I&sup2;R</strong> &mdash; resisting is work, and work is heat. He glows from the inside; fill the heat bar and you <strong>BURN OUT</strong>.</li>
+</ul>
+<p>The notch on the <code>R</code> bar marks where <code>R&nbsp;=&nbsp;I</code>, the point where he
+holds his ground. During a surge that notch is also exactly where he cooks fastest,
+so you have to give ground, cool off, and take it back in the lull. That
+push-and-recover rhythm is the whole game.</p>
+<p>Surges get stronger and arrive sooner, and the ramp never plateaus &mdash; so every run
+ends, and skill decides when. Simulated against the real physics:</p>
+<table>
+<tr><th style="width:52%">How you play</th><th>Outcome</th></tr>
+<tr><td>Never really move the fader</td><td>swept at ~11&nbsp;s</td></tr>
+<tr><td>Slam it to maximum and leave it</td><td>burned out at ~35&nbsp;s</td></tr>
+<tr><td>Match R to I, ignore the heat</td><td>burned out at ~40&nbsp;s</td></tr>
+<tr><td>Match I, back off when hot</td><td>43&ndash;55&nbsp;s</td></tr>
+</table>
+<p>Slide the fader to start, and again to retry after a crash. Your best score is kept
+in EEPROM and survives a power cycle.</p>
+</section>
+
+<section>
+<h2><span class="n">9</span>Flappy Ohm &mdash; how it plays</h2>
+<p>Your slider position is Ohmie&rsquo;s height, with a little spring so he glides rather
+than snaps. Thread the resistors. Every one cleared is a point, a rising blip and a
+ring pop.</p>
+<p>Difficulty ramps: the world speeds up and the gap tightens from 30&nbsp;px to 21&nbsp;px.
+Collision uses a 9&times;9 box at his centre, so his feet and antenna pass through
+harmlessly &mdash; deliberately forgiving, because near-misses film better than deaths.</p>
+<p>Every gap the generator can produce was checked for a reachable centre. The tightest
+window in the whole difficulty curve is 10&nbsp;px, and the spring closes the worst
+22&nbsp;px jump to within 0.04&nbsp;px in the time available at top speed. It is always
+physically possible &mdash; reaction time is the only limit.</p>
+</section>
+
+<section>
+<h2><span class="n">10</span>When it doesn&rsquo;t work</h2>
+<table>
+<tr><th style="width:38%">Symptom</th><th>Fix</th></tr>
+<tr><td><code>programmer is not responding</code><br><code>not in sync: resp=0x00</code></td>
+    <td>A serial monitor is holding the port. Close it and retry. If it persists, press
+    reset on the Uno just as the upload starts.</td></tr>
+<tr><td>Screen totally black</td>
+    <td>Clock must be on D13 under hardware SPI. Then try <code>OLED_SSD1309&nbsp;0</code> &mdash;
+    wrong controller is the most common cause. Then check RES/DC/CS aren&rsquo;t swapped.</td></tr>
+<tr><td>Ohmie moves the wrong way</td><td><code>SLIDER_FLIP&nbsp;1</code>, or swap the pot&rsquo;s 5&nbsp;V and GND ends.</td></tr>
+<tr><td>Can&rsquo;t reach the very top or bottom</td><td>Widen <code>POT_LO</code> / <code>POT_HI</code> &mdash; try 0 and 1023.</td></tr>
+<tr><td>Ohmie jitters when you hold still</td><td>Noisy fader. Add a 100&nbsp;nF capacitor from A0 to GND.</td></tr>
+<tr><td>Motion looks choppy</td><td>Set <code>SHOW_FPS&nbsp;1</code>; the title screen prints render time. Over 20&nbsp;ms means the bus is the bottleneck &mdash; get onto <code>OLED_BUS&nbsp;1</code>.</td></tr>
+<tr><td>Garbage or tearing</td><td>You&rsquo;re on I&sup2;C with a long cable. Shorten it or move to SPI.</td></tr>
+<tr><td>No sound at all</td><td>Check SIGNAL is on D7 and the module has 5&nbsp;V and GND. A 2-pin buzzer needs correct polarity.</td></tr>
+<tr><td>Board type not detected</td><td>Normal on clones. Always pass <code>--fqbn arduino:avr:uno</code> and <code>-p YOUR_PORT</code> explicitly.</td></tr>
+<tr><td>Sketch won&rsquo;t compile, complains about PIN_BUZZ</td><td>Working as intended &mdash; you put the buzzer on D11, D12 or D13. Use D2&ndash;D7.</td></tr>
+</table>
+</section>
+
+<section>
+<h2><span class="n">11</span>Making it yours</h2>
+<p>Every setting worth touching sits at the top of each sketch.</p>
+<table>
+<tr><th style="width:30%">Setting</th><th>What it does</th></tr>
+<tr><td class="pin">OLED_BUS</td><td><code>1</code> hardware SPI (~50&nbsp;fps, the default), <code>0</code> I&sup2;C (~30&nbsp;fps), <code>2</code> software SPI (~10&nbsp;fps).</td></tr>
+<tr><td class="pin">OLED_SSD1309</td><td><code>1</code> for a 2.42&Prime; SSD1309 panel, <code>0</code> for SSD1306.</td></tr>
+<tr><td class="pin">SLIDER_FLIP</td><td>Reverses the fader direction.</td></tr>
+<tr><td class="pin">SHOW_FPS</td><td>Prints render time on the title screen.</td></tr>
+<tr><td class="pin">PIN_BUZZ</td><td>Buzzer pin. D2&ndash;D7 are free; D7 keeps the wiring at one end of the header.</td></tr>
+<tr><td class="pin">OHM_R</td><td>Ohmie&rsquo;s size. Everything else scales from it &mdash; he is drawn from primitives, not a bitmap.</td></tr>
+</table>
+<h3>RESIST difficulty</h3>
+<p><code>DRIFT</code> is how hard the current shoves, <code>HEAT_GAIN</code> and
+<code>HEAT_COOL</code> set how fast he cooks and recovers. Sustainable power is
+<code>HEAT_COOL&nbsp;/&nbsp;HEAT_GAIN</code> &mdash; raise it and the game gets forgiving, lower it
+and the squeeze arrives sooner.</p>
+<h3>Flappy Ohm difficulty</h3>
+<p><code>GAP_START</code> and <code>GAP_MIN</code> are the gap heights, and the
+<code>speed</code> line sets the ramp. If you change <code>OHM_R</code>,
+<code>OHM_HIT</code> or <code>GAP_MIN</code>, re-check that every gap is still reachable
+rather than trusting your eye &mdash; a hitbox that no longer fits produces gaps that
+cannot be passed at all.</p>
+</section>
+
+<section>
+<h2><span class="n">12</span>Full pin map</h2>
+<table>
+<tr><th style="width:16%">Uno pin</th><th style="width:34%">Goes to</th><th>Notes</th></tr>
+<tr><td class="pin">5V</td><td>OLED VCC, pot VCC, buzzer VCC</td><td>Three wires share this pin.</td></tr>
+<tr><td class="pin">GND</td><td>OLED GND, pot GND, buzzer GND</td><td>The Uno has three GND pins; spread the load.</td></tr>
+<tr><td class="pin">A0</td><td>Pot WIPER A</td><td>The only analog read in either game.</td></tr>
+<tr><td class="pin">D7</td><td>Buzzer SIGNAL</td><td>Any of D2&ndash;D7 works.</td></tr>
+<tr><td class="pin">D8</td><td>OLED RES</td><td>Ordinary GPIO, reassignable.</td></tr>
+<tr><td class="pin">D9</td><td>OLED DC</td><td>Ordinary GPIO, reassignable.</td></tr>
+<tr><td class="pin">D10</td><td>OLED CS</td><td>Ordinary GPIO, reassignable.</td></tr>
+<tr><td class="pin">D11</td><td>OLED SDA / MOSI</td><td><strong>Fixed by SPI hardware.</strong></td></tr>
+<tr><td class="pin">D12</td><td>&mdash;</td><td>MISO. Forced to an input by SPI; unusable as an output.</td></tr>
+<tr><td class="pin">D13</td><td>OLED SCK / D0</td><td><strong>Fixed by SPI hardware.</strong></td></tr>
+<tr><td class="pin">D0 / D1</td><td>&mdash;</td><td>USB serial. Leave empty or uploads break.</td></tr>
+</table>
+
+<h3>Build sizes</h3>
+<div class="grid2">
+<div>
+<div class="kv"><b>Resist</b> &mdash; 21094 B flash (65%), 493 B RAM free</div>
+<div class="kv"><b>FlappyOhm</b> &mdash; 19984 B flash (61%), 523 B RAM free</div>
+</div>
+<div>
+<div class="kv"><b>PinCheck</b> &mdash; 4046 B flash (12%), 1839 B RAM free</div>
+<div class="kv"><b>Target</b> &mdash; 32256 B flash, 2048 B RAM</div>
+</div>
+</div>
+
+<p style="margin-top:8mm;font-size:8.4pt;color:#66736F">
+Ohmie is the &Omega; from <em>Ohm&rsquo;s</em> turned into a creature: a filled disc,
+hollowed out, the bottom cut away, the omega&rsquo;s own feet kept as his feet, and the
+apostrophe of <em>Ohm&rsquo;s</em> kept as an antenna. Nothing is a bitmap &mdash; change
+<code>OHM_R</code> and he resizes.<br><br>
+<span class="mono">github.com/jinglebells2020/flappy-ohmie</span>
+</p>
+</section>
+
+</body></html>

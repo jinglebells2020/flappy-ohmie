@@ -1,0 +1,8 @@
+# build output
+build/
+*.hex
+*.elf
+.DS_Store
+
+# arduino-cli caches
+.arduino15/

@@ -1,0 +1,627 @@
+<title>Ohmie Wiring Bench</title>
+<style>
+:root{
+  --ink:#F2F4F3; --panel:#FFFFFF; --panel-2:#E9EDEC; --rule:#D2D9D7;
+  --text:#131C1E; --text-dim:#5A6A6D; --text-faint:#8A9799;
+  --cream:#FEF9C4; --gold:#B08A1F; --focus:#3E9DD8;
+  --shadow:0 1px 2px rgba(16,28,30,.08), 0 8px 24px rgba(16,28,30,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#0F1719; --panel:#162124; --panel-2:#1D2A2E; --rule:#26363A;
+  --text:#E6EDEC; --text-dim:#93A5A8; --text-faint:#63777B;
+  --cream:#FEF9C4; --gold:#C8A02E; --focus:#5BB6EC;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);}}
+:root[data-theme="dark"]{
+  --ink:#0F1719; --panel:#162124; --panel-2:#1D2A2E; --rule:#26363A;
+  --text:#E6EDEC; --text-dim:#93A5A8; --text-faint:#63777B;
+  --cream:#FEF9C4; --gold:#C8A02E; --focus:#5BB6EC;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1460px;margin:0 auto;padding:20px 20px 40px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px;justify-content:space-between}
+h1{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  font-size:26px;font-weight:800;letter-spacing:-.03em;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--gold)}
+.sub{color:var(--text-dim);font-size:12px;max-width:64ch;margin:4px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:12px;color:var(--text);background:var(--panel);
+  border:1px solid var(--rule);border-radius:2px;padding:8px 13px;cursor:pointer;
+  letter-spacing:.04em;text-transform:uppercase;transition:background .12s,border-color .12s}
+button:hover{background:var(--panel-2);border-color:var(--gold)}
+button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button.key{background:var(--cream);color:#2A2A22;border-color:var(--cream);font-weight:700}
+button.key:hover{background:#fffbdb}
+button[disabled]{opacity:.4;cursor:not-allowed}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:1120px){.bench{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:8px;
+  overflow-x:auto;box-shadow:var(--shadow)}
+svg.sch{display:block;width:100%;height:auto;min-width:940px;touch-action:manipulation}
+.pin-hit,.wire-hit,.handle{cursor:pointer}
+.board-drag{cursor:grab}
+.board-drag:active{cursor:grabbing}
+.rail{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:3px;box-shadow:var(--shadow)}
+.card h2{margin:0;padding:11px 13px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--text-dim);border-bottom:1px solid var(--rule);font-weight:600;
+  display:flex;justify-content:space-between;align-items:center}
+.count{color:var(--gold);font-variant-numeric:tabular-nums}
+.net{list-style:none;margin:0;padding:0;max-height:360px;overflow-y:auto}
+.net li{display:flex;align-items:center;gap:9px;padding:7px 13px;border-bottom:1px solid var(--rule);font-size:11.5px}
+.net li:last-child{border-bottom:none}
+.net li.sel{background:var(--panel-2)}
+.sw{width:11px;height:11px;border-radius:50%;flex:none;cursor:pointer;border:none;padding:0}
+.sw:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.nm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;cursor:pointer;background:none;border:none;
+  color:inherit;font:inherit;text-align:left;padding:0}
+.nm b{font-weight:600}
+.nm em{font-style:normal;color:var(--text-faint);font-size:10px}
+.rm{background:none;border:none;color:var(--text-faint);padding:3px 5px;font-size:14px;line-height:1;cursor:pointer;border-radius:2px}
+.rm:hover{color:#E5484D;background:var(--panel-2)}
+.empty,.ok{padding:14px 13px;color:var(--text-faint);font-size:11.5px}
+.warn{margin:0;padding:0;list-style:none}
+.warn li{display:flex;gap:8px;padding:9px 13px;border-bottom:1px solid var(--rule);font-size:11px;color:var(--text-dim)}
+.warn li:last-child{border-bottom:none}
+.warn b{color:#E5A23D;flex:none}
+.hint{color:var(--text-faint);font-size:11.5px;padding:0 2px}
+.hint b{color:var(--gold);font-weight:600}
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ohmie <span>Wiring</span> Bench</h1>
+      <p class="sub">Boards are drawn to scale — outlines and 2.54&nbsp;mm pitch are real, so parts sit at their true relative size. Click any pad, then any other, to run a cable between them. Click a cable to pick it up and move either end. Drag any board to rearrange it, or take one off the bench with the × on its corner — cables re-route themselves. Routing is orthogonal and every cable owns its own lane, so no two ever run along the same line.</p>
+    </div>
+    <div class="tools">
+      <button class="key" id="load">Ohmie preset</button>
+      <button id="clear">Clear</button>
+      <button id="reset">Reset layout</button>
+      <button id="png">Export PNG</button>
+    </div>
+  </header>
+  <div class="bench">
+    <div class="stage"><svg class="sch" id="sch" viewBox="0 0 1210 880" role="application" aria-label="Wiring schematic"></svg></div>
+    <div class="rail">
+      <div class="card"><h2>Netlist <span class="count" id="cnt">0</span></h2><ul class="net" id="net"></ul></div>
+      <div class="card"><h2>Parts <span class="count" id="pcnt">4</span></h2><ul class="net" id="parts"></ul></div>
+      <div class="card"><h2>Checks</h2><div id="checks"></div></div>
+      <p class="hint" id="hint"></p>
+    </div>
+  </div>
+</div>
+<div class="live" id="live" aria-live="polite"></div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const P={board:"#FEF9C4",edge:"#2A2A22",silk:"#3A3A2E",dim:"#8A8A70",pad:"#C8A02E",
+         hole:"#2A2A22",head:"#1E1E18",glass:"#20303A",metal:"#9A9A8C"};
+const WIRES=["#E5484D","#9AA6AC","#F2A93B","#3E9DD8","#59B96B","#B57BD6","#E86FA8","#47C8C0"];
+
+/* ---------- everything below is in millimetres, then scaled once ---------- */
+const MM=7.2, mm=v=>v*MM, PITCH=2.54, HDRGAP=4.06;   // the real Uno header offset
+const CW=1210, CH=880, MARGIN=8, TOPROOM=56, BOTROOM=745;
+
+const BOARDS={
+  UNO :{x:46, y:52, w:mm(68.6), h:mm(53.4), label:"ARDUINO UNO R3", dim:"68.6 × 53.4 mm"},
+  OLED:{x:640,y:34, w:mm(69),   h:mm(42),   label:'OLED 2.42"',     dim:"69 × 42 mm · SCK=D0, SDA=D1"},
+  POT :{x:655,y:370,w:mm(75),   h:mm(28),   label:"SLIDE POT MODULE", dim:"75 × 28 mm · dual gang"},
+  BUZZ:{x:790,y:620,w:mm(30),   h:mm(18),   label:"BUZZER MODULE",   dim:"30 × 18 mm"}
+};
+
+/* A gap carries the EXTRA distance past one pitch, so the total centre-to-centre
+   spacing lands on the real figure: 4.06 mm across the Uno's digital headers. */
+const G=extra=>({gap:extra});
+const unoTop=[["SCL"],["SDA"],["AREF"],["GND","gnd"],["13","sck"],["12","miso"],["11","mosi"],
+              ["10"],["9"],["8"],G(HDRGAP-PITCH),["7"],["6"],["5"],["4"],["3"],["2"],["1","ser"],["0","ser"]];
+const unoBot=[["NC"],["IOREF"],["RESET"],["3V3","pwr"],["5V","pwr"],["GND","gnd"],["GND","gnd"],
+              ["VIN","pwr"],G(PITCH*2),["A0"],["A1"],["A2"],["A3"],["A4"],["A5"]];
+const OLED_PINS=["GND","VCC","SCK","SDA","RES","DC","CS"];
+// key, what the silkscreen says, and an unambiguous name for the netlist
+const POT_PINS=[["GND-A","GND","GND A"],["VCC-A","VCC","VCC A"],["WIPER A","WIPER A","WIPER A"],
+                ["GND-B","GND","GND B"],["VCC-B","VCC","VCC B"],["WIPER B","WIPER B","WIPER B"]];
+const BUZZ_PINS=["GND","VCC","SIGNAL"];
+
+const PRESET=[["OLED/GND","UNO/GND@0"],["OLED/VCC","UNO/5V"],["OLED/SCK","UNO/13"],
+  ["OLED/SDA","UNO/11"],["OLED/RES","UNO/8"],["OLED/DC","UNO/9"],["OLED/CS","UNO/10"],
+  ["POT/GND-A","UNO/GND@1"],["POT/VCC-A","UNO/5V"],["POT/WIPER A","UNO/A0"],
+  ["BUZZ/GND","UNO/GND@2"],["BUZZ/VCC","UNO/5V"],["BUZZ/SIGNAL","UNO/7"]];
+
+const pins=new Map();
+let wires=[], armed=null, moving=null, selWire=-1, colorCursor=0;
+let ghostEl=null, haloEl=null;   // persistent overlays: never rebuild on mouse move
+let drag=null, dragRAF=0;
+const OFF=new Set();                       // parts taken off the bench
+const live=()=>Object.keys(BOARDS).filter(k=>!OFF.has(k));
+const HOME=Object.fromEntries(Object.entries(BOARDS).map(([k,b])=>[k,{x:b.x,y:b.y}]));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function toSvg(e){const s=document.getElementById("sch"),r=s.getBoundingClientRect(),
+  vb=s.viewBox.baseVal;
+  return {x:(e.clientX-r.left)/r.width*vb.width, y:(e.clientY-r.top)/r.height*vb.height};}
+
+function layout(){
+  pins.clear(); let gi=0;
+  const B=BOARDS.UNO;
+  if(!OFF.has("UNO")){
+  const row=(list,yy,dir,startX)=>{
+    let x=startX;
+    list.forEach(p=>{ if(p.gap!==undefined){x+=mm(p.gap);return}   // one pitch is already banked
+      const [label,kind]=p;
+      const key="UNO/"+(label==="GND"?"GND@"+(gi++):label);
+      pins.set(key,{key,x,y:yy,dir,label,part:"UNO",kind}); x+=mm(PITCH); });
+  };
+  row(unoTop, B.y+mm(3.4), "up",   B.x+mm(15));    // clears the USB shell
+  row(unoBot, B.y+B.h-mm(3.4), "down", B.x+mm(15.5)); // clears the barrel jack
+  }
+
+  const O=BOARDS.OLED, step=mm(PITCH), o0=O.y+O.h/2-step*(OLED_PINS.length-1)/2;
+  if(!OFF.has("OLED")) OLED_PINS.forEach((l,i)=>pins.set("OLED/"+l,
+    {key:"OLED/"+l,x:O.x+mm(4),y:o0+step*i,dir:"left",label:l,part:"OLED"}));
+
+  const T=BOARDS.POT;
+  // one 3-pin header per gang, sitting on the module's own board
+  if(!OFF.has("POT")) POT_PINS.forEach(([id,label,full],i)=>{const gangA=i<3, col=i%3;
+    pins.set("POT/"+id,{key:"POT/"+id,x:T.x+(gangA?mm(8):mm(50))+col*mm(PITCH),
+      y:T.y+T.h-mm(3.5),dir:"down",label,full,part:"POT"});});
+
+  const Z=BOARDS.BUZZ;
+  if(!OFF.has("BUZZ")) BUZZ_PINS.forEach((l,i)=>pins.set("BUZZ/"+l,
+    {key:"BUZZ/"+l,x:Z.x+mm(20)+i*mm(PITCH),y:Z.y+Z.h-mm(3.5),dir:"down",label:l,part:"BUZZ"}));
+}
+layout();
+
+const el=(n,a={})=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const txt=(g,s,a)=>{const t=el("text",Object.assign({"font-family":"ui-monospace,Menlo,monospace"},a));t.textContent=s;g.appendChild(t);return t};
+const partName=id=>({UNO:"UNO",OLED:"OLED",POT:"Pot",BUZZ:"Buzzer"})[id]||id;
+const nice=k=>{const p=pins.get(k);return partName(p.part)+" "+(p.full||p.label)};
+
+function wireColor(a,b){const ka=pins.get(a),kb=pins.get(b);
+  if(ka.kind==="pwr"||kb.kind==="pwr")return WIRES[0];
+  if(ka.kind==="gnd"||kb.kind==="gnd")return WIRES[1];
+  return WIRES[2+(colorCursor++%(WIRES.length-2))];}
+const lead=p=>p.dir==="up"?[p.x,p.y-mm(11)]:p.dir==="down"?[p.x,p.y+mm(11)]:[p.x-mm(11),p.y];
+
+/* Each cable is given its own three lanes — a vertical one in the channel
+   between the boards, a horizontal one above the Uno, and one below it — so no
+   two cables ever run along the same line. They still cross, which any real
+   harness does, but nothing is ever hidden underneath anything else. */
+let LANES=[];
+
+/* Boards can be dragged anywhere, so the routing corridors can't be constants —
+   a moved board would end up sitting on top of them. Recompute them from where
+   the boards actually are: the strip above everything, the strip below, and the
+   widest vertical gap between board columns. */
+function bands(){
+  const bs=live().map(k=>BOARDS[k]);
+  if(!bs.length) return {T0:6,T1:40,B0:CH-140,V0:CW-42,V1:CW-10};
+  const top=Math.min(...bs.map(b=>b.y)), bot=Math.max(...bs.map(b=>b.y+b.h));
+  const iv=bs.map(b=>[b.x-10,b.x+b.w+10]).sort((a,b)=>a[0]-b[0]);
+  let cur=iv[0][1], best=null, bw=0;
+  for(let i=1;i<iv.length;i++){
+    const g=iv[i][0]-cur;
+    if(g>bw){bw=g;best=[cur,iv[i][0]];}
+    cur=Math.max(cur,iv[i][1]);
+  }
+  const L=Math.min(...bs.map(b=>b.x)), R=Math.max(...bs.map(b=>b.x+b.w));
+  if(L-MARGIN>bw){bw=L-MARGIN;best=[MARGIN,L-8];}
+  if(CW-MARGIN-R>bw){bw=CW-MARGIN-R;best=[R+8,CW-MARGIN];}
+  if(!best||bw<24)best=[CW-42,CW-10];            // nowhere clean left: hug the edge
+  return {T0:6, T1:Math.max(24,top-10), B0:bot+12, V0:best[0]+4, V1:best[1]-4};
+}
+function relane(){
+  const n=Math.max(1,wires.length);
+  const bd=bands(), LV0=bd.V0, LVW=Math.max(12,bd.V1-bd.V0), LT0=bd.T0,
+        LTH=Math.max(12,bd.T1-bd.T0);
+  const need=wires.map((w,i)=>{const A=pins.get(w.a),B=pins.get(w.b);
+    let d=0; if(A.dir==="down")d=Math.max(d,A.y); if(B.dir==="down")d=Math.max(d,B.y);
+    return {i,d};}).sort((p,q)=>p.d-q.d);
+  const lb=new Array(wires.length); let cur=bd.B0-9;
+  need.forEach(o=>{cur=Math.min(CH-42, Math.max(o.d+18, cur+9)); lb[o.i]=cur;});   // only as deep as it must go
+  LANES=wires.map((w,i)=>({lv:LV0+(i+0.5)*(LVW/n), lt:LT0+(i+0.5)*(LTH/n), lb:lb[i]}));
+}
+function corners(a,b,L){
+  const A=pins.get(a),B=pins.get(b), pts=[[A.x,A.y]];
+  const enter=(p)=>p.dir==="up"?["h",L.lt,[p.x,L.lt]]:p.dir==="down"?["h",L.lb,[p.x,L.lb]]
+                                                                  :["v",L.lv,[L.lv,p.y]];
+  const [ta,la,pa]=enter(A), [tb,lb2,pb]=enter(B);
+  pts.push(pa);
+  if(ta==="h"&&tb==="h"){ if(la!==lb2){pts.push([L.lv,la]);pts.push([L.lv,lb2]);} }
+  else if(ta==="h"&&tb==="v") pts.push([L.lv,la]);
+  else if(ta==="v"&&tb==="h") pts.push([L.lv,lb2]);
+  pts.push(pb); pts.push([B.x,B.y]);
+  const out=[]; pts.forEach(q=>{const l=out[out.length-1];
+    if(!l||Math.abs(l[0]-q[0])>0.01||Math.abs(l[1]-q[1])>0.01)out.push(q);});
+  return out;
+}
+function round(pts,r){
+  if(pts.length<2)return "";
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length-1;i++){
+    const [px,py]=pts[i-1],[cx,cy]=pts[i],[nx,ny]=pts[i+1];
+    const d1=Math.hypot(cx-px,cy-py)||1, d2=Math.hypot(nx-cx,ny-cy)||1;
+    const rr=Math.min(r,d1/2,d2/2);
+    d+=` L${cx-(cx-px)/d1*rr} ${cy-(cy-py)/d1*rr}`+
+       ` Q${cx} ${cy} ${cx+(nx-cx)/d2*rr} ${cy+(ny-cy)/d2*rr}`;
+  }
+  const z=pts[pts.length-1]; return d+` L${z[0]} ${z[1]}`;
+}
+function path(a,b,i){ return round(corners(a,b,LANES[i]||{lv:LV0,lt:LT0,lb:660}),5); }
+
+/* ---------- drawing ---------- */
+function drawUno(g){
+  const B=BOARDS.UNO, n=mm(3);
+  // outline with the chamfered top-right corner the real board has
+  g.appendChild(el("path",{d:`M${B.x+n} ${B.y} H${B.x+B.w-mm(8)} L${B.x+B.w} ${B.y+mm(8)}
+     V${B.y+B.h-n} a${n} ${n} 0 0 1 ${-n} ${n} H${B.x+n} a${n} ${n} 0 0 1 ${-n} ${-n}
+     V${B.y+n} a${n} ${n} 0 0 1 ${n} ${-n} Z`.replace(/\s+/g," "),
+    fill:P.board,stroke:P.edge,"stroke-width":2}));
+  [[mm(60),mm(7.5)],[mm(60),mm(46)],[mm(7),mm(28)]]
+    .forEach(([dx,dy])=>g.appendChild(el("circle",{cx:B.x+dx,cy:B.y+dy,r:mm(1.6),
+      fill:"none",stroke:P.dim,"stroke-width":1.2})));
+  // USB-B and the barrel jack, both proud of the left edge
+  g.appendChild(el("rect",{x:B.x-mm(2),y:B.y+mm(4.5),width:mm(16),height:mm(12),rx:2,
+    fill:P.metal,stroke:P.edge,"stroke-width":1.4}));
+  g.appendChild(el("rect",{x:B.x-mm(2),y:B.y+mm(36),width:mm(14),height:mm(11),rx:2,
+    fill:"#2A2A2A",stroke:P.edge,"stroke-width":1.4}));
+  txt(g,"USB",{x:B.x+mm(6),y:B.y+mm(11.5),"text-anchor":"middle",fill:"#2A2A22","font-size":9,"letter-spacing":".5"});
+  txt(g,B.label,{x:B.x+B.w/2+mm(6),y:B.y+B.h/2-2,"text-anchor":"middle",fill:P.silk,
+    "font-size":17,"font-weight":"700","letter-spacing":"1.4"});
+  txt(g,B.dim,{x:B.x+B.w/2+mm(6),y:B.y+B.h/2+16,"text-anchor":"middle",fill:P.dim,"font-size":10});
+}
+function drawParts(g){
+  const O=BOARDS.OLED;
+  if(!OFF.has("OLED")){
+  g.appendChild(el("rect",{x:O.x,y:O.y,width:O.w,height:O.h,rx:mm(1.5),fill:P.board,stroke:P.edge,"stroke-width":2}));
+  // 2.42in diagonal at 2:1 -> 55.0 x 27.5 mm of active glass
+  g.appendChild(el("rect",{x:O.x+O.w-mm(58),y:O.y+(O.h-mm(27.5))/2,width:mm(55),height:mm(27.5),
+    rx:2,fill:P.glass,stroke:P.edge,"stroke-width":1.4}));
+  txt(g,"128 × 64",{x:O.x+O.w-mm(30.5),y:O.y+O.h/2+4,"text-anchor":"middle",fill:"#7FA8BF","font-size":11,"letter-spacing":"1"});
+  txt(g,O.label,{x:O.x+O.w,y:O.y-8,"text-anchor":"end",fill:P.dim,"font-size":12,"font-weight":"700","letter-spacing":".8"});
+  txt(g,O.dim+" · SSD1309",{x:O.x+O.w,y:O.y+O.h+15,"text-anchor":"end",fill:P.dim,"font-size":10});
+  }
+
+  // slide pot breakout: the fader sits on its own PCB, headers along the bottom
+  const T=BOARDS.POT;
+  if(!OFF.has("POT")){
+  g.appendChild(el("rect",{x:T.x,y:T.y,width:T.w,height:T.h,rx:mm(1.5),
+    fill:P.board,stroke:P.edge,"stroke-width":2}));
+  g.appendChild(el("rect",{x:T.x+mm(2.5),y:T.y+mm(3),width:T.w-mm(5),height:mm(9),rx:2,
+    fill:"#D9D6BC",stroke:P.edge,"stroke-width":1.2}));
+  g.appendChild(el("rect",{x:T.x+mm(7),y:T.y+mm(7)-mm(1),width:T.w-mm(14),height:mm(2),
+    rx:mm(1),fill:P.head}));
+  g.appendChild(el("rect",{x:T.x+mm(30),y:T.y+mm(1.5),width:mm(9),height:mm(12),rx:2,
+    fill:P.metal,stroke:P.edge,"stroke-width":1.4}));
+  txt(g,T.label,{x:T.x+24,y:T.y-9,fill:P.dim,"font-size":12,"font-weight":"700","letter-spacing":".8"});
+  txt(g,T.dim,{x:T.x+T.w,y:T.y-9,"text-anchor":"end",fill:P.dim,"font-size":10});
+  txt(g,"GANG A",{x:T.x+mm(8)+mm(PITCH),y:T.y+mm(15.5),"text-anchor":"middle",
+    fill:P.dim,"font-size":8.5,"letter-spacing":".8"});
+  txt(g,"GANG B",{x:T.x+mm(50)+mm(PITCH),y:T.y+mm(15.5),"text-anchor":"middle",
+    fill:P.dim,"font-size":8.5,"letter-spacing":".8"});
+  }
+
+  // buzzer breakout: can with its polarity mark, 3-pin header along the bottom
+  const Z=BOARDS.BUZZ, zx=Z.x+mm(9), zy=Z.y+Z.h/2;
+  if(OFF.has("BUZZ"))return;
+  g.appendChild(el("rect",{x:Z.x,y:Z.y,width:Z.w,height:Z.h,rx:mm(1.5),
+    fill:P.board,stroke:P.edge,"stroke-width":2}));
+  g.appendChild(el("circle",{cx:zx,cy:zy,r:mm(6),fill:"#2C2C28",stroke:P.edge,"stroke-width":1.4}));
+  g.appendChild(el("circle",{cx:zx,cy:zy,r:mm(1.1),fill:"#0E0E0C"}));
+  const pm=mm(2.4), py=zy-mm(3.4), px=zx+mm(3.4);   // the + stamped on the can
+  g.appendChild(el("path",{d:`M${px-pm/2} ${py} H${px+pm/2} M${px} ${py-pm/2} V${py+pm/2}`,
+    stroke:"#F2EFD2","stroke-width":1.8,"stroke-linecap":"round"}));
+  txt(g,Z.label,{x:Z.x+24,y:Z.y-9,fill:P.dim,"font-size":12,"font-weight":"700","letter-spacing":".8"});
+  txt(g,Z.dim,{x:Z.x+Z.w,y:Z.y-9,"text-anchor":"end",fill:P.dim,"font-size":10});
+}
+function drawHeaders(g){
+  const strip=(x,y,w,h)=>g.appendChild(el("rect",{x,y,width:w,height:h,rx:2,fill:P.head,opacity:.92}));
+  const band=ps=>{let run=[],last=null;
+    ps.forEach(p=>{ if(last&&Math.abs(p.x-last.x)>mm(PITCH)+2){strip(run[0].x-mm(1.3),run[0].y-mm(1.3),
+        last.x-run[0].x+mm(2.6),mm(2.6));run=[]} run.push(p);last=p;});
+    if(run.length)strip(run[0].x-mm(1.3),run[0].y-mm(1.3),last.x-run[0].x+mm(2.6),mm(2.6));};
+  band([...pins.values()].filter(p=>p.part==="UNO"&&p.dir==="up"));
+  band([...pins.values()].filter(p=>p.part==="UNO"&&p.dir==="down"));
+  if(!OFF.has("OLED")){const op=OLED_PINS.map(l=>pins.get("OLED/"+l));
+  strip(op[0].x-mm(1.3),op[0].y-mm(1.3),mm(2.6),op[op.length-1].y-op[0].y+mm(2.6));}
+  const hstrip=ps=>strip(ps[0].x-mm(1.3),ps[0].y-mm(1.3),
+    ps[ps.length-1].x-ps[0].x+mm(2.6),mm(2.6));
+  if(!OFF.has("POT")){hstrip(POT_PINS.slice(0,3).map(q=>pins.get("POT/"+q[0])));
+    hstrip(POT_PINS.slice(3).map(q=>pins.get("POT/"+q[0])));}
+  if(!OFF.has("BUZZ")) hstrip(BUZZ_PINS.map(l=>pins.get("BUZZ/"+l)));
+}
+function scaleBar(g){
+  const x=46,y=860,L=mm(10);
+  g.appendChild(el("path",{d:`M${x} ${y-5} V${y} H${x+L} V${y-5}`,fill:"none",stroke:P.dim,"stroke-width":1.5}));
+  txt(g,"10 mm",{x:x+L+8,y:y+1,fill:P.dim,"font-size":10,"letter-spacing":".5"});
+  txt(g,"drawn to scale · 2.54 mm pitch · header positions representative",
+    {x:x+L+62,y:y+1,fill:P.dim,"font-size":9.5,opacity:.75});
+}
+
+function render(){
+  const s=document.getElementById("sch"); s.textContent="";
+  const gP=el("g"), gW=el("g"), gPin=el("g"), gUI=el("g",{class:"ui-only"});
+  if(!OFF.has("UNO")) drawUno(gP);
+  drawParts(gP); drawHeaders(gP); scaleBar(gP);
+
+  const gDrag=el("g",{class:"ui-only"});   // stripped from the export
+  live().forEach(id=>{
+    const B=BOARDS[id];
+    const r=el("rect",{x:B.x,y:B.y,width:B.w,height:B.h,rx:6,fill:"transparent",class:"board-drag"});
+    r.setAttribute("aria-label","Drag "+B.label);
+    r.addEventListener("pointerdown",e=>{
+      e.stopPropagation(); e.preventDefault();
+      const q=toSvg(e); drag={id,dx:q.x-B.x,dy:q.y-B.y};
+    });
+    gDrag.appendChild(r);
+  });
+
+  relane();
+  wires.forEach((w,i)=>{
+    const d=path(w.a,w.b,i);
+    gW.appendChild(el("path",{d,fill:"none",stroke:w.c,"stroke-width":i===selWire?4.6:3.4,
+      "stroke-linecap":"round",opacity:.95}));
+    if(i===selWire) gUI.appendChild(el("path",{d,fill:"none",stroke:"#fff","stroke-width":1,
+      "stroke-dasharray":"4 4",opacity:.9,"pointer-events":"none"}));
+    const hit=el("path",{d,fill:"none",stroke:"transparent","stroke-width":16,class:"wire-hit"});
+    hit.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();
+      selWire=selWire===i?-1:i;armed=null;moving=null;
+      say(selWire<0?"Cable deselected.":"Cable selected — click either end handle to move it, or Delete to remove.");sync()});
+    gUI.appendChild(hit);
+  });
+
+
+  pins.forEach(p=>{
+    const on=wires.some(w=>w.a===p.key||w.b===p.key);
+    gPin.appendChild(el("circle",{cx:p.x,cy:p.y,r:mm(0.95),fill:P.pad,stroke:P.hole,"stroke-width":1.2}));
+    gPin.appendChild(el("circle",{cx:p.x,cy:p.y,r:on?3:2,fill:on?"#F7F3D0":P.hole}));
+    const a={fill:P.silk,"font-size":9.5,"font-weight":p.kind?"700":"500","letter-spacing":".2"};
+    if(p.dir==="left"){
+      txt(gPin,p.label,Object.assign({x:p.x+mm(2.2),y:p.y+3.5,"text-anchor":"start"},a));
+    } else {   // vertical silkscreen — the only thing that fits a 2.54 mm pitch
+      const yy=p.dir==="up"?p.y+mm(2.6):p.y-mm(2.6);
+      const t=txt(gPin,p.label,Object.assign({x:p.x,y:yy,"text-anchor":p.dir==="up"?"end":"start"},a));
+      t.setAttribute("transform",`rotate(-90 ${p.x} ${yy})`);
+      t.setAttribute("dominant-baseline","middle");
+    }
+    if(armed===p.key||moving&&moving.key===p.key)
+      gUI.appendChild(el("circle",{cx:p.x,cy:p.y,r:12,fill:"none",stroke:"#E5484D",
+        "stroke-width":2.4,"pointer-events":"none"}));
+    const hit=el("circle",{cx:p.x,cy:p.y,r:13,fill:"transparent",class:"pin-hit",tabindex:"0",role:"button"});
+    hit.setAttribute("aria-label",nice(p.key));
+    hit.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();tap(p.key)});
+    hit.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap(p.key)}});
+    hit.addEventListener("mouseenter",()=>{if(haloEl){haloEl.setAttribute("cx",p.x);
+      haloEl.setAttribute("cy",p.y);haloEl.setAttribute("opacity",".9")}});
+    hit.addEventListener("mouseleave",()=>{if(haloEl)haloEl.setAttribute("opacity","0")});
+    gUI.appendChild(hit);
+  });
+
+  if(selWire>=0&&wires[selWire]){        // grab handles on the selected cable
+    const w=wires[selWire];
+    [["a",w.a],["b",w.b]].forEach(([end,key])=>{
+      const p=pins.get(key);
+      const h=el("circle",{cx:p.x,cy:p.y,r:8,fill:"#fff",stroke:w.c,"stroke-width":3,class:"handle"});
+      h.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();
+        moving={wire:selWire,end,key};armed=null;
+        say("Holding the "+nice(key)+" end. Click any pad to drop it there.");sync()});
+      gUI.appendChild(h);
+    });
+  }
+  live().forEach(id=>{
+    const B=BOARDS[id], bx=B.x+10, by=B.y-13;
+    const grp=el("g");
+    grp.appendChild(el("circle",{cx:bx,cy:by,r:8,fill:"#E5484D",opacity:.9,"pointer-events":"none"}));
+    grp.appendChild(el("path",{d:`M${bx-3} ${by-3} L${bx+3} ${by+3} M${bx+3} ${by-3} L${bx-3} ${by+3}`,
+      stroke:"#fff","stroke-width":1.7,"stroke-linecap":"round","pointer-events":"none"}));
+    const hb=el("circle",{cx:bx,cy:by,r:11,fill:"transparent",class:"pin-hit",
+      tabindex:"0",role:"button"});
+    hb.setAttribute("aria-label","Remove "+B.label);
+    hb.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();removeBoard(id)});
+    hb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();removeBoard(id)}});
+    grp.appendChild(hb); gUI.appendChild(grp);
+  });
+
+  // built once per redraw, then mutated in place while the pointer moves
+  ghostEl=el("path",{fill:"none",stroke:"#E5484D","stroke-width":2,"stroke-dasharray":"5 5",
+    opacity:"0","pointer-events":"none"});
+  haloEl=el("circle",{r:11,cx:-99,cy:-99,fill:"none",stroke:P.pad,"stroke-width":2,
+    opacity:"0","pointer-events":"none"});
+  gUI.appendChild(ghostEl); gUI.appendChild(haloEl);
+  s.appendChild(gP); s.appendChild(gDrag); s.appendChild(gW); s.appendChild(gPin); s.appendChild(gUI);
+}
+
+/* ---------- interaction: any pad to any pad, including same board ---------- */
+function tap(key){
+  if(moving){
+    const w=wires[moving.wire], other=moving.end==="a"?w.b:w.a;
+    if(key===other){say("A cable needs two different pads.");return}
+    w[moving.end]=key; moving=null; say("Moved to "+nice(key)+".");
+    return sync();
+  }
+  if(armed===key){armed=null;say("Selection cleared.");return sync()}
+  if(!armed){armed=key;selWire=-1;say(nice(key)+" selected. Click the pad it connects to.");return sync()}
+  if(wires.some(w=>(w.a===armed&&w.b===key)||(w.a===key&&w.b===armed))){
+    say("Those two are already joined.");armed=null;return sync()}
+  wires.push({a:armed,b:key,c:wireColor(armed,key)});
+  say(nice(armed)+" → "+nice(key)+".");
+  armed=null; sync();
+}
+function say(m){document.getElementById("hint").innerHTML=
+  m.replace(/^([^.]+?) selected/,"<b>$1</b> selected");
+  document.getElementById("live").textContent=m}
+
+/* Only the ghost's own d changes here. Redrawing the whole board on pointer
+   move is what made pads feel unclickable — the node you pressed was replaced
+   before the release landed. */
+function removeBoard(id){
+  const n=wires.length;
+  wires=wires.filter(w=>!w.a.startsWith(id+"/")&&!w.b.startsWith(id+"/"));
+  const gone=n-wires.length;
+  OFF.add(id); armed=null; moving=null; selWire=-1; drag=null;
+  layout();
+  say(BOARDS[id].label+" taken off the bench"+
+      (gone?" — "+gone+" cable"+(gone>1?"s":"")+" came off with it.":"."));
+  sync();
+}
+function addBoard(id){
+  OFF.delete(id); layout(); say(BOARDS[id].label+" is back on the bench."); sync();
+}
+function endDrag(){                     // commit synchronously; never leave the
+  if(!drag)return; drag=null;           // final position waiting on a frame
+  if(dragRAF){cancelAnimationFrame(dragRAF);dragRAF=0;}
+  layout(); sync();
+}
+document.addEventListener("pointerup",endDrag);
+document.addEventListener("pointercancel",endDrag);
+document.addEventListener("pointermove",e=>{
+  if(drag){
+    const q=toSvg(e), B=BOARDS[drag.id];
+    B.x=clamp(q.x-drag.dx, MARGIN, CW-MARGIN-B.w);
+    B.y=clamp(q.y-drag.dy, TOPROOM, BOTROOM-B.h);
+    if(!dragRAF) dragRAF=requestAnimationFrame(()=>{   // one redraw per frame, not per event
+      dragRAF=0; layout(); sync();                     // pins follow, cables re-route
+    });
+    return;
+  }
+  if(!ghostEl)return;
+  const anchor=moving?moving.key:armed;
+  if(!anchor){ghostEl.setAttribute("opacity","0");return}
+  const s=document.getElementById("sch"), r=s.getBoundingClientRect(), vb=s.viewBox.baseVal;
+  const x=(e.clientX-r.left)/r.width*vb.width, y=(e.clientY-r.top)/r.height*vb.height;
+  const p=pins.get(anchor);
+  const mid = p.dir==="left" ? [x,p.y] : [p.x,y];
+  ghostEl.setAttribute("d",`M${p.x} ${p.y} L${mid[0]} ${mid[1]} L${x} ${y}`);
+  ghostEl.setAttribute("opacity",".85");
+});
+
+/* ---------- netlist + checks ---------- */
+function parts(){
+  const ul=document.getElementById("parts"); ul.textContent="";
+  document.getElementById("pcnt").textContent=live().length;
+  Object.keys(BOARDS).forEach(id=>{
+    const B=BOARDS[id], on=!OFF.has(id);
+    const li=document.createElement("li");
+    const dot=document.createElement("span");
+    dot.className="sw"; dot.style.cursor="default";
+    dot.style.background=on?"var(--gold)":"transparent";
+    dot.style.boxShadow=on?"none":"inset 0 0 0 1px var(--rule)";
+    const nm=document.createElement("div"); nm.className="nm"; nm.style.cursor="default";
+    const b=document.createElement("b"); b.textContent=B.label;
+    b.style.opacity=on?"1":".45";
+    const em=document.createElement("em"); em.textContent=on?B.dim:"off the bench";
+    nm.append(b,em);
+    const btn=document.createElement("button");
+    btn.className="rm"; btn.textContent=on?"×":"+";
+    btn.title=on?"Take off the bench":"Put back on the bench";
+    btn.setAttribute("aria-label",(on?"Remove ":"Add back ")+B.label);
+    btn.onclick=()=>on?removeBoard(id):addBoard(id);
+    li.append(dot,nm,btn); ul.appendChild(li);
+  });
+}
+function sync(){
+  wires=wires.filter(w=>pins.has(w.a)&&pins.has(w.b));   // never keep a dangling cable
+  render(); parts();
+  const ul=document.getElementById("net"); ul.textContent="";
+  document.getElementById("cnt").textContent=wires.length;
+  if(!wires.length){const d=document.createElement("li");d.className="empty";
+    d.textContent="No cables yet. Load the Ohmie preset or build your own.";ul.appendChild(d)}
+  wires.forEach((w,i)=>{
+    const li=document.createElement("li"); if(i===selWire)li.className="sel";
+    const sw=document.createElement("button"); sw.className="sw"; sw.style.background=w.c;
+    sw.title="Change colour"; sw.setAttribute("aria-label","Change colour of "+nice(w.a)+" to "+nice(w.b));
+    sw.onclick=()=>{w.c=WIRES[(WIRES.indexOf(w.c)+1)%WIRES.length];sync()};
+    const nm=document.createElement("button"); nm.className="nm";
+    nm.onclick=()=>{selWire=selWire===i?-1:i;armed=null;moving=null;
+      say(selWire<0?"Cable deselected.":"Cable selected — click an end handle to move it.");sync()};
+    const b=document.createElement("b"); b.textContent=nice(w.a)+" → "+nice(w.b);
+    const em=document.createElement("em"); em.textContent=note(w);
+    nm.appendChild(b); if(em.textContent)nm.appendChild(em);
+    const rm=document.createElement("button"); rm.className="rm"; rm.textContent="×"; rm.title="Remove";
+    rm.setAttribute("aria-label","Remove "+nice(w.a)+" to "+nice(w.b));
+    rm.onclick=()=>{wires.splice(i,1);selWire=-1;moving=null;sync()};
+    li.append(sw,nm,rm); ul.appendChild(li);
+  });
+  checks();
+}
+function note(w){const k=[w.a,w.b].find(x=>pins.get(x).part==="UNO"); if(!k)return "";
+  return {sck:"hardware SPI clock — fixed pin",mosi:"hardware SPI data — fixed pin",
+    miso:"MISO — forced to an input by SPI",ser:"USB serial"}[pins.get(k).kind]||"";}
+function checks(){
+  const box=document.getElementById("checks"); box.textContent=""; const out=[];
+  const used=k=>wires.some(w=>w.a===k||w.b===k);
+  if(used("UNO/12"))out.push(["D12","MISO is forced to an input while SPI is enabled — an output here stays silent."]);
+  if(used("UNO/0")||used("UNO/1"))out.push(["D0/D1","The USB serial pins. Anything wired here breaks uploads."]);
+  if(!OFF.has("OLED")&&wires.length&&(!used("OLED/VCC")||!used("OLED/GND")))
+    out.push(["OLED","Power is incomplete — VCC and GND both need a run."]);
+  if(used("POT/WIPER A")&&!(used("POT/GND-A")&&used("POT/VCC-A")))
+    out.push(["Pot","Wiper A reads nothing until gang A has both VCC and GND."]);
+  if(used("POT/WIPER B")&&!(used("POT/GND-B")&&used("POT/VCC-B")))
+    out.push(["Pot","Wiper B reads nothing until gang B has both VCC and GND."]);
+  if((used("POT/GND-A")||used("POT/VCC-A")||used("POT/WIPER A"))&&
+     (used("POT/GND-B")||used("POT/VCC-B")||used("POT/WIPER B")))
+    out.push(["Pot","Both gangs are wired. One is all you need."]);
+  if(!OFF.has("BUZZ")&&used("BUZZ/SIGNAL")&&!(used("BUZZ/VCC")&&used("BUZZ/GND")))
+    out.push(["Buzzer","The module needs VCC and GND as well as the signal pin."]);
+  if(!out.length){const d=document.createElement("div");d.className="ok";
+    d.textContent=wires.length?"Nothing looks wrong.":"Checks run as you wire.";box.appendChild(d);return}
+  const ul=document.createElement("ul"); ul.className="warn";
+  out.forEach(([tag,msg])=>{const li=document.createElement("li");
+    const b=document.createElement("b");b.textContent=tag;
+    const s=document.createElement("span");s.textContent=msg;li.append(b,s);ul.appendChild(li)});
+  box.appendChild(ul);
+}
+
+/* ---------- export ---------- */
+function standalone(){
+  const src=document.getElementById("sch").cloneNode(true);
+  src.querySelectorAll(".ui-only").forEach(n=>n.remove());
+  src.setAttribute("xmlns",NS); src.setAttribute("width",1210); src.setAttribute("height",880);
+  return new XMLSerializer().serializeToString(src);
+}
+async function exportPNG(){
+  const btn=document.getElementById("png"); btn.disabled=true; const prev=btn.textContent;
+  btn.textContent="Rendering…";
+  try{
+    const S=2,W=1210*S,H=880*S;
+    const url=URL.createObjectURL(new Blob([standalone()],{type:"image/svg+xml;charset=utf-8"}));
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error("render"));img.src=url});
+    const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
+    const cx=cv.getContext("2d"); cx.clearRect(0,0,W,H); cx.drawImage(img,0,0,W,H);
+    URL.revokeObjectURL(url);
+    const png=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const dl=await claude.use("downloads");
+    if(!dl){btn.textContent="Not available here";setTimeout(()=>btn.textContent=prev,2200);return}
+    await dl.save({filename:"ohmie-wiring.png",data:png});
+    btn.textContent="Saved"; setTimeout(()=>btn.textContent=prev,1800);
+  }catch(e){const c=e&&e.code;
+    btn.textContent=c==="declined"?"Cancelled":c==="rate_limited"?"Try again shortly":"Export failed";
+    setTimeout(()=>btn.textContent=prev,2200);
+  }finally{btn.disabled=false}
+}
+
+document.getElementById("load").onclick=()=>{OFF.clear();layout();
+  wires=[];colorCursor=0;armed=null;moving=null;selWire=-1;
+  PRESET.forEach(([a,b])=>{if(pins.has(a)&&pins.has(b))wires.push({a,b,c:wireColor(a,b)})});
+  say("Loaded the Ohmie wiring — "+wires.length+" cables.");sync()};
+document.getElementById("clear").onclick=()=>{wires=[];armed=null;moving=null;selWire=-1;colorCursor=0;
+  say("Cleared. Click any pad to begin.");sync()};
+document.getElementById("reset").onclick=()=>{
+  Object.keys(HOME).forEach(k=>{BOARDS[k].x=HOME[k].x;BOARDS[k].y=HOME[k].y});
+  layout(); say("Boards back to their starting positions."); sync();
+};
+document.getElementById("png").onclick=exportPNG;
+document.getElementById("sch").addEventListener("pointerdown",()=>{
+  if(armed||moving||selWire>=0){armed=null;moving=null;selWire=-1;say("Cleared.");sync()}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&(armed||moving||selWire>=0)){armed=null;moving=null;selWire=-1;say("Cleared.");sync()}
+  if((e.key==="Delete"||e.key==="Backspace")&&selWire>=0&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    e.preventDefault();wires.splice(selWire,1);selWire=-1;say("Cable removed.");sync()}
+});
+document.getElementById("load").click();
+</script>
